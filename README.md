@@ -30,7 +30,7 @@ flowchart LR
     R -->|web-lookup| WL[Web lookup]
     R -->|navi| NV[Navi GUI loop]
 
-    AL --> CA[Context assembler]
+    AL --> CA[Context assembler<br/>opt-in]
     CA --> DOC[(Docs index<br/>FTS5 · BM25)]
     CA --> MEM[(Memory + episodes)]
     CA --> CONV[(Conversation recall)]
@@ -56,7 +56,8 @@ flowchart LR
     MT[Meeting copilot] --> Voice
 ```
 
-### 🗂️ RAG: retrieval over your own files
+### 🗂️ RAG: retrieval over your own files *(opt-in, off by default)*
+- **Default behaviour:** with retrieval off, each dropped file sends only its opening excerpt (the first 1,200 characters) with your question. Turn on retrieval to search inside the files instead.
 - **Sources:** you drop files or folders in. Pop indexes them locally: up to 200 files per folder, 2 MB per file.
 - **Chunking:** chunks of about 600 characters end on sentence boundaries, with 100 characters of overlap.
 - **Storage:** a single local SQLite file (`memory.sqlite`) using the macOS system `libsqlite3`. No server, no extensions.
