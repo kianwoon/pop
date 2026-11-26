@@ -30,7 +30,7 @@ flowchart LR
     R -->|web-lookup| WL[Web lookup]
     R -->|navi| NV[Navi GUI loop]
 
-    AL --> CA[Context assembler<br/>opt-in]
+    AL --> CA[Context assembler]
     CA --> DOC[(Docs index<br/>FTS5 · BM25)]
     CA --> MEM[(Memory + episodes)]
     CA --> CONV[(Conversation recall)]
@@ -56,13 +56,13 @@ flowchart LR
     MT[Meeting copilot] --> Voice
 ```
 
-### 🗂️ RAG: retrieval over your own files *(opt-in, off by default)*
-- **Default behaviour:** with retrieval off, each dropped file sends only its opening excerpt (the first 1,200 characters) with your question. Turn on retrieval to search inside the files instead.
+### 🗂️ RAG: retrieval over your own files *(on by default)*
+- **Default behaviour:** every question is searched against your dropped files, and only the passages that match are sent with it, from anywhere in the file. Before this, Pop sent just the first 1,200 characters of each file.
 - **Sources:** you drop files or folders in. Pop indexes them locally: up to 200 files per folder, 2 MB per file.
 - **Chunking:** chunks of about 600 characters end on sentence boundaries, with 100 characters of overlap.
 - **Storage:** a single local SQLite file (`memory.sqlite`) using the macOS system `libsqlite3`. No server, no extensions.
 - **Search:** FTS5 full-text search ranked by **BM25**, with a CJK segmenter so Chinese text is searchable.
-- **Fusion:** results from docs, memory and conversation recall are merged with **Reciprocal Rank Fusion** (k = 60), and near-duplicates are removed. The result is one injected block capped at 4,000 characters, and with the on-device model it may use at most 25% of the context window.
+- **Fusion** *(when memory or conversation recall is on)*: results from docs, memory and conversation recall are merged with **Reciprocal Rank Fusion** (k = 60), and near-duplicates are removed. The result is one injected block capped at 4,000 characters, and with the on-device model it may use at most 25% of the context window.
 - **Router:** a deterministic English and Chinese term router decides which sources a turn needs. It makes no model call, and every retrieval branch shares one 300 ms deadline.
 
 ### 🧠 Memory *(opt-in, off by default)*
